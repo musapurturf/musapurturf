@@ -23,7 +23,7 @@ export default function ArenasAccount() {
 
   // Income Form State
   const [incomeForm, setIncomeForm] = useState({
-    arena: "Musapur Turf",
+    arena: "Musapur Turf & Swimming",
     type: "",
     customType: "",
     amount: "",
@@ -33,7 +33,7 @@ export default function ArenasAccount() {
 
   // Expense Form State
   const [expenseForm, setExpenseForm] = useState({
-    arena: "Musapur Turf",
+    arena: "Musapur Turf & Swimming",
     type: "",
     salaryName: "",
     utilityType: "",
@@ -52,7 +52,7 @@ export default function ArenasAccount() {
       const queryParams = new URLSearchParams();
       if (selectedDate) queryParams.append("date", selectedDate);
       if (selectedMonth) queryParams.append("month", selectedMonth);
-      queryParams.append("arena", "Musapur Turf");
+      queryParams.append("arena", "Musapur Turf & Swimming");
 
       const qs = queryParams.toString();
 
@@ -109,7 +109,7 @@ export default function ArenasAccount() {
       if (res.ok) {
         toast.success(editingIncomeId ? "Income updated" : "Income added");
         setIncomeForm({
-          arena: "Musapur Turf",
+          arena: "Musapur Turf & Swimming",
           type: "",
           customType: "",
           amount: "",
@@ -154,7 +154,7 @@ export default function ArenasAccount() {
       if (res.ok) {
         toast.success(editingExpenseId ? "Expense updated" : "Expense added");
         setExpenseForm({
-          arena: "Musapur Turf",
+          arena: "Musapur Turf & Swimming",
           type: "",
           salaryName: "",
           utilityType: "",
@@ -222,9 +222,9 @@ export default function ArenasAccount() {
     }
   };
 
-  const skyTurfIncomes = incomes.filter(inc => inc.arena === "Musapur Turf");
-  const skyTurfExpenses = expenses.filter(exp => exp.arena === "Musapur Turf");
-  const skyTurfSummary = summary?.summary?.find(s => s.arena === "Musapur Turf") || { income: 0, expense: 0, balance: 0 };
+  const skyTurfIncomes = incomes.filter(inc => inc.arena === "Musapur Turf & Swimming");
+  const skyTurfExpenses = expenses.filter(exp => exp.arena === "Musapur Turf & Swimming");
+  const skyTurfSummary = summary?.summary?.find(s => s.arena === "Musapur Turf & Swimming") || { income: 0, expense: 0, balance: 0 };
 
   if (loading && !summary) return <Loading />;
 
@@ -298,7 +298,7 @@ export default function ArenasAccount() {
       </div>
 
       <div className="arena-details-grid" id="arenas-summary-section">
-        {summary?.summary.filter(s => s.arena === "Musapur Turf").map((s) => (
+        {summary?.summary.filter(s => s.arena === "Musapur Turf & Swimming").map((s) => (
           <div key={s.arena} className="arena-summary-card">
             <h4>{s.arena}</h4>
             <div className="summary-row">
@@ -328,7 +328,7 @@ export default function ArenasAccount() {
                 onClick={() => {
                   setEditingIncomeId(null);
                   setIncomeForm({
-                    arena: "Musapur Turf",
+                    arena: "Musapur Turf & Swimming",
                     type: "",
                     customType: "",
                     amount: "",
@@ -407,9 +407,9 @@ export default function ArenasAccount() {
           )}
 
           <div className="table-container mt-4">
-            {/* Musapur Turf Incomes */}
+            {/* Musapur Turf & Swimming Incomes */}
             <div className="table-responsive">
-              <h3 className="section-subtitle">Musapur Turf Incomes</h3>
+              <h3 className="section-subtitle">Musapur Turf & Swimming Incomes</h3>
               <table className="transactions-table">
                 <thead>
                   <tr>
@@ -422,7 +422,7 @@ export default function ArenasAccount() {
                 </thead>
                 <tbody>
                   {skyTurfIncomes.length === 0 ? (
-                    <tr><td colSpan="5" className="text-center">No Musapur Turf records</td></tr>
+                    <tr><td colSpan="5" className="text-center">No Musapur Turf & Swimming records</td></tr>
                   ) : (
                     skyTurfIncomes.map((inc) => (
                       <tr key={inc._id}>
@@ -477,7 +477,7 @@ export default function ArenasAccount() {
                 onClick={() => {
                   setEditingExpenseId(null);
                   setExpenseForm({
-                    arena: "Musapur Turf",
+                    arena: "Musapur Turf & Swimming",
                     type: "",
                     salaryName: "",
                     utilityType: "",
@@ -590,9 +590,9 @@ export default function ArenasAccount() {
           )}
 
           <div className="table-container mt-4">
-            {/* Musapur Turf Expenses */}
+            {/* Musapur Turf & Swimming Expenses */}
             <div className="table-responsive">
-              <h3 className="section-subtitle">Musapur Turf Expenses</h3>
+              <h3 className="section-subtitle">Musapur Turf & Swimming Expenses</h3>
               <table className="transactions-table">
                 <thead>
                   <tr>
@@ -606,7 +606,7 @@ export default function ArenasAccount() {
                 </thead>
                 <tbody>
                   {skyTurfExpenses.length === 0 ? (
-                    <tr><td colSpan="6" className="text-center">No Musapur Turf records</td></tr>
+                    <tr><td colSpan="6" className="text-center">No Musapur Turf & Swimming records</td></tr>
                   ) : (
                     skyTurfExpenses.map((exp) => (
                       <tr key={exp._id}>

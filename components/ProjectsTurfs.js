@@ -17,11 +17,11 @@ const ProjectsTurfs = () => {
                         />
                     </div>
                     <div className="projects__turf-content-wrap">
-                        <h3 className='projects__turf-heading'>Musapur Turf</h3>
+                        <h3 className='projects__turf-heading'>Musapur Turf & Swimming</h3>
                         <p className='projects__turf-location'>Shonir Akhra</p>
                         <p className='projects__turf-type'>Rooftop Turf</p>
                         <p className='projects__turf-est'>2023</p>
-                        <p className='projects__turf-tag'>Owned & Operated by Musapur Turf</p>
+                        <p className='projects__turf-tag'>Owned & Operated by Musapur Turf & Swimming</p>
                     </div>
                 </div>
 

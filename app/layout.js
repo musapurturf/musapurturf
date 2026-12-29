@@ -8,7 +8,7 @@ import PaymentStatusHandler from '@/components/PaymentStatusHandler';
 import { Suspense } from 'react';
 
 export const metadata = {
-  title: "Musapur Turf",
+  title: "Musapur Turf & Swimming",
   description: "The Home of Football in Musapur",
 };
 

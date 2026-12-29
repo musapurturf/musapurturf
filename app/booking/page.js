@@ -86,7 +86,7 @@ const BookingContent = () => {
   }, [searchParams]);
 
   const [formData, setFormData] = useState({
-    arenaName: "Musapur Turf",
+    arenaName: "Musapur Turf & Swimming",
     bookingDate: "",
     timeSlot: "",
     notes: "",
@@ -1021,19 +1021,19 @@ const BookingContent = () => {
                 </p>
                 <p className="booking__summary-phone-text">
                   Phone:
-                  <Link href="tel:01356125643">
+                  <Link href="tel:01791750706">
                     <span className="booking__summary-phone">
                       {" "}
-                      +8801356125643
+                      +8801791750706
                     </span>
                   </Link>
                 </p>
                 <p className="booking__summary-phone-text">
                   Email:
-                  <Link href="mailto:openskysports@gmail.com">
+                  <Link href="mailto:musapurturf@gmail.com">
                     <span className="booking__summary-email">
                       {" "}
-                      openskysports@gmail.com
+                      musapurturf@gmail.com
                     </span>
                   </Link>
                 </p>

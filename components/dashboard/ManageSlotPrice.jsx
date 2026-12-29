@@ -8,11 +8,11 @@ import { TIME_SLOTS } from "@/lib/pricing";
 const ManageSlotPrice = () => {
     const [pricingData, setPricingData] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [selectedArena, setSelectedArena] = useState("Musapur Turf");
+    const [selectedArena, setSelectedArena] = useState("Musapur Turf & Swimming");
     const [activeDayTab, setActiveDayTab] = useState("regular"); // "regular" | "friday" | "saturday"
 
     const [arenaPricing, setArenaPricing] = useState({
-        arenaName: "Musapur Turf",
+        arenaName: "Musapur Turf & Swimming",
         defaultPrice: 1500,
         timeSlots: [],
         fridayDefaultPrice: null,
@@ -31,7 +31,7 @@ const ManageSlotPrice = () => {
                 setPricingData(data);
                 const current = Array.isArray(data)
                     ? data.find(p => p.arenaName === selectedArena) ||
-                      data.find(p => p.arenaName === "Musapur Turf") ||
+                      data.find(p => p.arenaName === "Musapur Turf & Swimming") ||
                       data[0]
                     : data;
                 if (current) {

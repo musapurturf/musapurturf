@@ -7,7 +7,7 @@ const refundAndCancellation = () => {
             <div className="container">
                 <h3 className='primary-heading legal__heading'>Refund and Cancellation policy</h3>
                 <div className='legal__content'>
-                  <h4>Musapur Turf — Cancellation & Refund Policy</h4>
+                  <h4>Musapur Turf & Swimming— Cancellation & Refund Policy</h4>
                   <p>This policy applies to all football/sports turf slot bookings made via our website or official helpline/WhatsApp. By confirming a slot with an advance payment to our bKash Merchant account, customers agree to the terms below.</p>
                   <ol>
                     <li>
