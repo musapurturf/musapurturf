@@ -63,7 +63,7 @@ export default function SigninPage() {
 
           <div className="signin__form-wrap">
             <h3 className="secondary-heading signin__heading">
-              Welcome to Musapur Turf
+              Welcome to Musapur Turf & Swimming
             </h3>
             <p className="primary-text signin__text">
               The Home of Football in Musapur
