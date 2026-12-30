@@ -1,16 +1,31 @@
 "use client";
 import BookingActions from "./BookingActions";
 import toast from "react-hot-toast";
-
+import Swal from "sweetalert2";
 import { useState, useEffect } from "react";
+import {
+  REFUND_CANCEL_HOURS_BEFORE_SLOT,
+  isBeforeUserCancelDeadline,
+  getBkashRefundAmount,
+  isBkashRefundable,
+} from "@/lib/refundConfig";
 
 export default function BookingTableRow({ booking, role, refetch }) {
   const isCustomer = role === "REGULAR_CUSTOMER" || role === "SPECIAL_CUSTOMER";
   const [currentStatus, setCurrentStatus] = useState(booking.customerStatus || "selected status");
+  const [submittingCancel, setSubmittingCancel] = useState(false);
 
   useEffect(() => {
     setCurrentStatus(booking.customerStatus || "selected status");
   }, [booking.customerStatus]);
+
+  const refundStatus = booking.refundStatus || "none";
+  const isPendingCancelRequest = refundStatus === "pending";
+  const canUserCancel =
+    booking.status === "confirmed" &&
+    refundStatus === "none" &&
+    isBeforeUserCancelDeadline(booking);
+  const refundAmount = getBkashRefundAmount(booking);
 
   const handleCustomerStatusChange = async (newStatus) => {
     const oldStatus = currentStatus;
@@ -36,8 +51,116 @@ export default function BookingTableRow({ booking, role, refetch }) {
     }
   };
 
+  const handleUserCancelRequest = async () => {
+    if (!canUserCancel || submittingCancel) return;
+
+    const bkashNote = isBkashRefundable(booking)
+      ? `<p style="margin-top:8px;color:#155724;font-weight:600;">Eligible bKash Refund: ৳${refundAmount}</p>`
+      : "";
+
+    const result = await Swal.fire({
+      title: "Request Slot Cancellation?",
+      html: `
+        <p style="font-size:14px;">Are you sure you want to cancel your slot on <strong>${new Date(booking.bookingDate).toLocaleDateString()}</strong> (${booking.timeSlot})?</p>
+        ${bkashNote}
+        <p style="font-size:12px;color:#666;margin-top:6px;">Your request will be sent to admin for approval. Once approved, your bKash advance will be refunded automatically.</p>
+      `,
+      input: "textarea",
+      inputLabel: "Cancellation Reason (Optional)",
+      inputPlaceholder: "Why do you want to cancel this slot?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc3545",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes, Request Cancel",
+    });
+
+    if (!result.isConfirmed) return;
+
+    setSubmittingCancel(true);
+    try {
+      const response = await fetch(`/api/bookings/${booking._id}/cancel-request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: result.value || "" }),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        toast.success(data.message || "Cancellation request submitted!");
+        refetch();
+      } else {
+        toast.error(data.message || "Failed to submit cancellation request");
+      }
+    } catch (error) {
+      toast.error("An error occurred while submitting request");
+    } finally {
+      setSubmittingCancel(false);
+    }
+  };
+
+  const renderUserAction = () => {
+    if (refundStatus === "pending") {
+      return (
+        <span className="refund-pill refund-pill--pending">
+          Cancel Requested
+        </span>
+      );
+    }
+
+    if (refundStatus === "refunded") {
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <span className="refund-pill refund-pill--refunded">
+            Refunded{booking.refundAmount ? ` (৳${booking.refundAmount})` : ""}
+          </span>
+          {booking.refundTrxID && (
+            <small style={{ fontSize: "10px", color: "#155724" }}>
+              Trx: {booking.refundTrxID}
+            </small>
+          )}
+        </div>
+      );
+    }
+
+    if (refundStatus === "rejected") {
+      return (
+        <span
+          className="refund-pill refund-pill--rejected"
+          title={booking.refundRejectReason || "Rejected by admin"}
+        >
+          Cancel Rejected
+        </span>
+      );
+    }
+
+    if (booking.status === "confirmed") {
+      return (
+        <button
+          type="button"
+          className={`booking-action-btn ${
+            canUserCancel ? "booking-action-btn--cancel" : "booking-action-btn--disabled"
+          }`}
+          disabled={!canUserCancel || submittingCancel}
+          onClick={handleUserCancelRequest}
+          title={
+            canUserCancel
+              ? `Cancel slot & request bKash refund (available up to ${REFUND_CANCEL_HOURS_BEFORE_SLOT} hours before slot)`
+              : `Cancel disabled: must cancel at least ${REFUND_CANCEL_HOURS_BEFORE_SLOT} hours before slot start time`
+          }
+        >
+          {submittingCancel ? "Sending..." : "Cancel"}
+        </button>
+      );
+    }
+
+    return <span style={{ color: "#999" }}>—</span>;
+  };
+
   return (
-    <tr>
+    <tr
+      className={!isCustomer && isPendingCancelRequest ? "booking-row--cancel-request" : ""}
+    >
       <td>{new Date(booking.bookingDate).toLocaleDateString()} ({new Date(booking.bookingDate).toLocaleDateString('en-US', { weekday: 'short' })})</td>
       <td>{booking.timeSlot}</td>
       <td>{booking.bookingForName}</td>
@@ -127,38 +250,57 @@ export default function BookingTableRow({ booking, role, refetch }) {
         </td>
       )}
       <td>
-        <span
-          style={{
-            padding: "4px 8px",
-            borderRadius: "4px",
-            fontSize: "12px",
-            fontWeight: "bold",
-            textTransform: "capitalize",
-            display: "inline-block",
-            backgroundColor:
-              booking.status === "confirmed"
-                ? "#ffc107"
-                : booking.status === "completed"
-                ? "#28a745"
-                : booking.status === "cancelled"
-                ? "#dc3545"
-                : "#e2e3e5",
-            color:
-              booking.status === "confirmed"
-                ? "#000"
-                : booking.status === "completed" || booking.status === "cancelled"
-                ? "#fff"
-                : "#000",
-          }}
-        >
-          {booking.status}
-        </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
+          <span
+            style={{
+              padding: "4px 8px",
+              borderRadius: "4px",
+              fontSize: "12px",
+              fontWeight: "bold",
+              textTransform: "capitalize",
+              display: "inline-block",
+              backgroundColor:
+                booking.status === "confirmed"
+                  ? "#ffc107"
+                  : booking.status === "completed"
+                  ? "#28a745"
+                  : booking.status === "cancelled"
+                  ? "#dc3545"
+                  : "#e2e3e5",
+              color:
+                booking.status === "confirmed"
+                  ? "#000"
+                  : booking.status === "completed" || booking.status === "cancelled"
+                  ? "#fff"
+                  : "#000",
+            }}
+          >
+            {booking.status}
+          </span>
+          {!isCustomer && isPendingCancelRequest && (
+            <span className="refund-pill refund-pill--pending">
+              Cancel Requested
+            </span>
+          )}
+          {!isCustomer && refundStatus === "refunded" && (
+            <span className="refund-pill refund-pill--refunded">
+              Refunded ৳{booking.refundAmount || refundAmount}
+            </span>
+          )}
+          {!isCustomer && refundStatus === "rejected" && (
+            <span className="refund-pill refund-pill--rejected">
+              Cancel Rejected
+            </span>
+          )}
+        </div>
       </td>
-      {!isCustomer && (
-        <td>
+      <td>
+        {isCustomer ? (
+          renderUserAction()
+        ) : (
           <BookingActions booking={booking} role={role} refetch={refetch} />
-        </td>
-      )}
+        )}
+      </td>
     </tr>
   );
 }

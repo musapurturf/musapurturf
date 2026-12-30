@@ -183,6 +183,49 @@ const bookingSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+
+    // bKash Refund & Cancellation Request fields
+    refundStatus: {
+      type: String,
+      enum: ["none", "pending", "refunded", "rejected"],
+      default: "none",
+    },
+    refundAmount: {
+      type: Number,
+      default: 0,
+    },
+    refundTrxID: {
+      type: String,
+      default: null,
+    },
+    refundReason: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    refundRequestedAt: {
+      type: Date,
+      default: null,
+    },
+    refundProcessedAt: {
+      type: Date,
+      default: null,
+    },
+    refundProcessedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    refundProcessedByName: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    refundRejectReason: {
+      type: String,
+      trim: true,
+      default: null,
+    },
   },
   { timestamps: true }
 );
