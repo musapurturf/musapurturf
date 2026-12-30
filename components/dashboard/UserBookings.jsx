@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import BookingTable from "./BookingTable";
 import Loading from "../shared/Loading";
 import Link from "next/link";
@@ -9,20 +9,21 @@ export default function UserBookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        const res = await fetch("/api/bookings?scope=self");
-        const data = await res.json();
-        setBookings(data);
-      } catch (err) {
-        console.error("User bookings error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchBookings();
+  const fetchBookings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/bookings?scope=self&t=" + Date.now());
+      const data = await res.json();
+      setBookings(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("User bookings error:", err);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
 
   if (loading) return <Loading />;
   if (!bookings.length) return (
@@ -39,5 +40,5 @@ export default function UserBookings() {
     </>
   );
 
-  return <BookingTable filteredBookings={bookings} refetch={() => { }} />;
+  return <BookingTable filteredBookings={bookings} refetch={fetchBookings} />;
 }

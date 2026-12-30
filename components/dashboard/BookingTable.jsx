@@ -7,7 +7,7 @@ import EmptyState from "../shared/Empty";
 
 export default function BookingTable({ filteredBookings, refetch }) {
   const { data: session } = useSession();
-  const role = session.user.role;
+  const role = session?.user?.role;
   const isCustomer = role === "REGULAR_CUSTOMER" || role === "SPECIAL_CUSTOMER";
 
   const sortedBookings = [...filteredBookings].sort(
@@ -40,7 +40,7 @@ export default function BookingTable({ filteredBookings, refetch }) {
               {!isCustomer && <th>Cancel Note</th>}
               {!isCustomer && <th>Customer Status</th>}
               <th>Status</th>
-              {!isCustomer && <th>Action</th>}
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>

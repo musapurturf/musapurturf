@@ -85,19 +85,42 @@ export default function AdminBookings() {
 
     // status filter
     if (selectedStatus) {
-      filtered = filtered.filter(
-        (booking) => booking.status === selectedStatus
-      );
+      if (selectedStatus === "refund_pending") {
+        filtered = filtered.filter(
+          (booking) => booking.refundStatus === "pending" && booking.status === "confirmed"
+        );
+      } else {
+        filtered = filtered.filter(
+          (booking) => booking.status === selectedStatus
+        );
+      }
     }
 
     setFilteredBookings(filtered);
   }, [selectedDate, selectedArena, selectedStatus, phoneSearch, bookings]);
+
+  const pendingCancelCount = bookings.filter(
+    (b) => b.refundStatus === "pending" && b.status === "confirmed"
+  ).length;
 
   if (loading) return <Loading />;
 
   return (
     <>
       <div className="dashboard__filter-wrap">
+        {pendingCancelCount > 0 && (
+          <div className="dashboard__filter">
+            <button
+              type="button"
+              className="booking-action-btn booking-action-btn--cancel"
+              onClick={() =>
+                setSelectedStatus(selectedStatus === "refund_pending" ? "" : "refund_pending")
+              }
+            >
+              Cancel Requests ({pendingCancelCount})
+            </button>
+          </div>
+        )}
         <div className="dashboard__filter">
           <label>Filter by phone:</label>
           <input
@@ -127,6 +150,7 @@ export default function AdminBookings() {
             <option value="confirmed">Confirm</option>
             <option value="completed">Complete</option>
             <option value="cancelled">Cancel</option>
+            <option value="refund_pending">Cancel Requests</option>
           </select>
         </div>
 

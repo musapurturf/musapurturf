@@ -431,3 +431,111 @@
         cursor: pointer;
     }
 }
+
+// bKash Refund & Cancellation UI Styles
+.transactions-table tbody tr.booking-row--cancel-request {
+    background-color: #fde2e2 !important;
+
+    td {
+        border-top: 1px solid #f5b5b5;
+        border-bottom: 1px solid #f5b5b5;
+    }
+
+    td:first-child {
+        border-left: 4px solid #dc3545;
+    }
+
+    &:hover {
+        background-color: #facccc !important;
+    }
+}
+
+.booking-refund-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.booking-action-btn {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+
+    &--cancel {
+        background-color: #dc3545;
+        color: #ffffff;
+
+        &:hover:not(:disabled) {
+            background-color: #bd2130;
+        }
+    }
+
+    &--disabled {
+        background-color: #d6d8db;
+        color: #6c757d;
+        opacity: 0.75;
+    }
+
+    &--approve {
+        background-color: #28a745;
+        color: #ffffff;
+
+        &:hover:not(:disabled) {
+            background-color: #218838;
+        }
+    }
+
+    &--reject {
+        background-color: #dc3545;
+        color: #ffffff;
+
+        &:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+    }
+
+    &--bkash-refund {
+        background-color: #e2136e;
+        color: #ffffff;
+
+        &:hover:not(:disabled) {
+            background-color: #c20f5d;
+        }
+    }
+}
+
+.refund-pill {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &--pending {
+        background-color: #dc3545;
+        color: #ffffff;
+    }
+
+    &--refunded {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    &--rejected {
+        background-color: #e2e3e5;
+        color: #383d41;
+        border: 1px solid #d6d8db;
+    }
+}

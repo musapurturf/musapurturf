@@ -9,6 +9,11 @@ import Booking from "@/models/Booking";
 import Transaction from "@/models/Transaction";
 import User from "@/models/User";
 import { sendBookingSms } from "@/lib/sms";
+import {
+  REFUND_CANCEL_HOURS_BEFORE_SLOT,
+  LATE_CANCEL_OVERRIDE_ROLES,
+  isAfterUserCancelDeadline,
+} from "@/lib/refundConfig";
 
 const STATUS_ORDER = ["pending", "confirmed", "completed", "cancelled"];
 
@@ -91,6 +96,23 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(
       { message: "Status cannot move backward" },
       { status: 400 }
+    );
+  }
+
+  // Enforce late-cancellation rule: within the cutoff window (e.g. < 5 hours before slot),
+  // only SUPER_ADMIN and GENERAL_ADMIN can cancel a booking directly.
+  if (
+    newStatus === "cancelled" &&
+    booking.status !== "cancelled" &&
+    !LATE_CANCEL_OVERRIDE_ROLES.includes(role) &&
+    isAfterUserCancelDeadline(booking) &&
+    booking.refundStatus !== "pending"
+  ) {
+    return NextResponse.json(
+      {
+        message: `Within ${REFUND_CANCEL_HOURS_BEFORE_SLOT} hours of the slot, only Super Admin or General Admin can cancel a booking.`,
+      },
+      { status: 403 }
     );
   }
 
