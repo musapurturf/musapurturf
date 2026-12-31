@@ -8,7 +8,7 @@ import { sendBookingSms } from "@/lib/sms";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
-  const paymentID = searchParams.get("paymentID");
+  const paymentID = searchParams.get("paymentID") || searchParams.get("paymentId");
   const status = searchParams.get("status");
 
   if (status === "cancel" || status === "failure") {
