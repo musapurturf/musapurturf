@@ -6,6 +6,18 @@ const bkashTokenSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    refresh_token: {
+      type: String,
+      default: null,
+    },
+    baseUrl: {
+      type: String,
+      default: "",
+    },
+    appKey: {
+      type: String,
+      default: "",
+    },
     expiresAt: {
       type: Date,
       required: true,
